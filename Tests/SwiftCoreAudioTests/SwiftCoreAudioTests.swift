@@ -2,5 +2,6 @@ import Testing
 @testable import SwiftCoreAudio
 
 @Test func example() async throws {
-    // Write your test here and use APIs like `#expect(...)` to check expected conditions.
+    // TODO: How can hardware-related tests be automated?
+    #expect(Bool(false))
 }
