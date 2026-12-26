@@ -5,6 +5,7 @@
 //          https://www.boost.org/LICENSE_1_0.txt)
 
 import SwiftCoreAudio
+import CoreAudio
 
 final class AudioSessionManager {
     private var task: Task<Void, Never>?
@@ -47,18 +48,20 @@ final class AudioSessionManager {
                         timingSource: .input
                     )
 
-                    let notifications = try await devicePair.device.notifications
+                    let changes = try await AudioHardwareDevice(id: devicePair.device.id)
+                        .propertyChanges()
 
                     let session = AudioSession(processor: processor)
                     try session.connect(to: devicePair.device)
                     try session.start()
 
-                    notificationLoop: for await notification in notifications {
-                        print(notification)
-                        switch notification {
-                        case .deviceHasChanged, .streamsChanged, .nominalSampleRateChanged:
+                    changeLoop: for await address in changes {
+                        switch address.mSelector {
+                        case kAudioDevicePropertyDeviceHasChanged,
+                            kAudioDevicePropertyStreams,
+                            kAudioDevicePropertyNominalSampleRate:
                             print("# need to restart")
-                            break notificationLoop
+                            break changeLoop
                         default:
                             break
                         }
