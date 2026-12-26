@@ -65,6 +65,10 @@ final class AudioSessionManager {
                             break
                         }
                     }
+
+                    // Stop using the device pair before it is destroyed. This also keeps the
+                    // session alive during the loop.
+                    session.disconnect()
                 } catch {
                     print("error: failed to start a new session \(error)")
                     break
