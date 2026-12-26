@@ -255,20 +255,6 @@ extension AudioDevice {
         }
     }
 
-    public func preferredChannelLayout(
-        of direction: AudioStreamDirection
-    ) throws -> [AudioChannelDescription?]? {
-        return try Self.unknownAsNil {
-            let rawValue = try impl.propertyData(address: .init(
-                mSelector: kAudioDevicePropertyPreferredChannelLayout,
-                mScope: direction.scope,
-                mElement: kAudioObjectPropertyElementMain
-            ))
-
-            return AudioChannelLayout(rawValue: rawValue)?.descriptions
-        }
-    }
-
     // kAudioDevicePropertyPlugIn
 
     public var isRunningSomewhere: Bool { get throws {
