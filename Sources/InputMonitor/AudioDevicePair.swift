@@ -82,7 +82,11 @@ extension AudioDevicePair {
         isTimingSource: Bool = false
     ) throws -> [AudioAggregateDevice.SubDevice.Description] {
         return try Self.descriptions(of: object).compactMap {
-            makeSubDeviceDescription(basedOn: $0, as: direction)
+            makeSubDeviceDescription(
+                basedOn: $0,
+                as: direction,
+                isTimingSource: isTimingSource
+            )
         }
     }
 
