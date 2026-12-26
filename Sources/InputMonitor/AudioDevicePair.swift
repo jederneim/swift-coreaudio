@@ -5,16 +5,17 @@
 //          https://www.boost.org/LICENSE_1_0.txt)
 
 import SwiftCoreAudio
+import CoreAudio
 import Foundation
 
 struct AudioDevicePair: ~Copyable {
     private let aggregateDevice: AudioAggregateDevice
-    var device: AudioDevice { aggregateDevice.device }
+    var device: AudioHardwareAggregateDevice { aggregateDevice.device }
 
     init(
-        input inputObject: AudioDevice,
-        output outputObject: AudioDevice,
-        timingSource: AudioStreamDirection
+        input inputObject: AudioHardwareDevice,
+        output outputObject: AudioHardwareDevice,
+        timingSource: AudioHardwareDirection
     ) throws {
         let inputSubDeviceDescriptions = try Self.makeSubDeviceDescriptions(
             for: inputObject,
@@ -41,7 +42,7 @@ struct AudioDevicePair: ~Copyable {
 extension AudioDevicePair {
     private static func makeSubDeviceDescription(
         basedOn description: AudioAggregateDevice.SubDevice.Description,
-        as direction: AudioStreamDirection,
+        as direction: AudioHardwareDirection,
         isTimingSource: Bool = false
     ) -> AudioAggregateDevice.SubDevice.Description? {
         var inputChannels = description.inputChannels
@@ -63,6 +64,8 @@ extension AudioDevicePair {
                 return nil
             }
             inputChannels = 0
+        @unknown default:
+            return nil
         }
 
         if !isTimingSource {
@@ -77,8 +80,8 @@ extension AudioDevicePair {
     }
 
     private static func makeSubDeviceDescriptions(
-        for object: AudioDevice,
-        as direction: AudioStreamDirection,
+        for object: AudioHardwareDevice,
+        as direction: AudioHardwareDirection,
         isTimingSource: Bool = false
     ) throws -> [AudioAggregateDevice.SubDevice.Description] {
         return try Self.descriptions(of: object).compactMap {
@@ -93,10 +96,11 @@ extension AudioDevicePair {
     // The returned array can have multiple descriptions if the device is an aggregate device.
     // Only the UIDs are guaranteed to be populated.
     private static func descriptions(
-        of object: AudioDevice
+        of object: AudioHardwareDevice
     ) throws -> [AudioAggregateDevice.SubDevice.Description] {
-        if try object.transportType == .aggregate {
-            guard let composition = try object.composition else {
+        if try object.transportType == kAudioDeviceTransportTypeAggregate {
+            let aggregateDevice = AudioHardwareAggregateDevice(id: object.id)
+            guard let composition = try aggregateDevice.compositionDescription else {
                 // The aggregate device is probably empty.
                 return []
             }
@@ -109,7 +113,7 @@ extension AudioDevicePair {
             return descriptions.filter { $0.uid != nil }
         } else {
             var description = AudioAggregateDevice.SubDevice.Description()
-            description.uid = try object.deviceUID
+            description.uid = try object.uid
             return [description]
         }
     }

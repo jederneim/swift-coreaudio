@@ -9,13 +9,13 @@ import CoreAudio
 
 // Note that `callback` is called on the I/O thread.
 final class AudioProcessor: AudioSession.Processor, @unchecked Sendable {
-    var callback: AudioDevice.IOProc.Callback { _callback }
+    var callback: AudioIOProc.Callback { _callback }
 
     init() {
         // Nothing to do.
     }
 
-    func setup(_ device: AudioDevice) throws {
+    func setup(_ device: AudioHardwareDevice) throws {
         // Nothing to do.
     }
 

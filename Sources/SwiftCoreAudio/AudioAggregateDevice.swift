@@ -7,11 +7,7 @@
 import CoreAudio
 
 public struct AudioAggregateDevice: ~Copyable {
-    public let device: AudioDevice
-
-    public init() {
-        self.device = .init(id: AudioObjectID(kAudioObjectUnknown))
-    }
+    public let device: AudioHardwareAggregateDevice
 
     public init(description: Description) throws {
         var id = AudioObjectID(kAudioObjectUnknown)
@@ -26,10 +22,21 @@ public struct AudioAggregateDevice: ~Copyable {
     }
 
     deinit {
-        if device.id != AudioObjectID(kAudioObjectUnknown) {
-            AudioHardwareDestroyAggregateDevice(device.id)
-        }
+        AudioHardwareDestroyAggregateDevice(device.id)
     }
+}
+
+extension AudioHardwareAggregateDevice {
+    // `nil` means the device has no composition.
+    public var compositionDescription: AudioAggregateDevice.Description? { get throws {
+        do {
+            return .init(audioDictionary: try composition)
+        } catch let error as AudioHardwareError
+            where error.error == kAudioHardwareUnknownPropertyError
+        {
+            return nil
+        }
+    }}
 }
 
 extension AudioAggregateDevice {

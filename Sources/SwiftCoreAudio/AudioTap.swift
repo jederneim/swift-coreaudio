@@ -7,7 +7,7 @@
 import CoreAudio
 
 public struct AudioTap: ~Copyable {
-    private let impl: AudioHardwareTap
+    public let tap: AudioHardwareTap
 
     public typealias Description = CATapDescription
 
@@ -17,24 +17,10 @@ public struct AudioTap: ~Copyable {
         guard status == kAudioHardwareNoError else {
             throw AudioHardwareError(status)
         }
-        self.impl = .init(id: id)
+        self.tap = .init(id: id)
     }
 
     deinit {
-        AudioHardwareDestroyProcessTap(impl.id)
+        AudioHardwareDestroyProcessTap(tap.id)
     }
-}
-
-extension AudioTap {
-    public var uid: String { get throws {
-        return try impl.uid
-    }}
-
-    public var description: CATapDescription { get throws {
-        return try impl.description
-    }}
-
-    public var format: AudioStreamFormat? { get throws {
-        return .init(rawValue: try impl.format)
-    }}
 }

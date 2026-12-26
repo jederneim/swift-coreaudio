@@ -10,10 +10,10 @@ import CoreAudio
 final class AudioSessionManager {
     private var task: Task<Void, Never>?
     private let processor: AudioSession.Processor
-    private let inputDevice: AudioDevice
-    private let outputDevice: AudioDevice
+    private let inputDevice: AudioHardwareDevice
+    private let outputDevice: AudioHardwareDevice
 
-    init(processor: AudioSession.Processor, input: AudioDevice, output: AudioDevice) {
+    init(processor: AudioSession.Processor, input: AudioHardwareDevice, output: AudioHardwareDevice) {
         self.task = nil
         self.processor = processor
         self.inputDevice = input
@@ -48,8 +48,7 @@ final class AudioSessionManager {
                         timingSource: .input
                     )
 
-                    let changes = try await AudioHardwareDevice(id: devicePair.device.id)
-                        .propertyChanges()
+                    let changes = try await devicePair.device.propertyChanges()
 
                     let session = AudioSession(processor: processor)
                     try session.connect(to: devicePair.device)

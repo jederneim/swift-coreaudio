@@ -5,12 +5,13 @@
 //          https://www.boost.org/LICENSE_1_0.txt)
 
 import SwiftCoreAudio
+import CoreAudio
 
 final class AudioSession {
     protocol Processor: Sendable {
-        func setup(_ device: AudioDevice) throws
+        func setup(_ device: AudioHardwareDevice) throws
         func cleanup()
-        var callback: AudioDevice.IOProc.Callback { get }
+        var callback: AudioIOProc.Callback { get }
     }
 
     enum Error: Swift.Error {
@@ -19,14 +20,14 @@ final class AudioSession {
     }
 
     private struct Session: ~Copyable {
-        var ioProc: AudioDevice.IOProc
-        var device: AudioDevice
+        var ioProc: AudioIOProc
+        var device: AudioHardwareDevice
     }
     private var session: Session?
 
     private let processor: Processor
 
-    var device: AudioDevice? {
+    var device: AudioHardwareDevice? {
         return session?.device
     }
 
@@ -47,13 +48,13 @@ final class AudioSession {
         disconnect()
     }
 
-    func connect(to device: AudioDevice) throws {
+    func connect(to device: AudioHardwareDevice) throws {
         disconnect()
 
         try processor.setup(device)
 
         do {
-            let ioProc = try device.createIOProc(processor.callback)
+            let ioProc = try device.makeIOProc(processor.callback)
             session = .init(ioProc: ioProc, device: device)
         } catch {
             processor.cleanup()

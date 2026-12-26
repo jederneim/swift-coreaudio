@@ -5,15 +5,16 @@
 //          https://www.boost.org/LICENSE_1_0.txt)
 
 import SwiftCoreAudio
+import CoreAudio
 
-func selectDevices() throws -> (input: AudioDevice, output: AudioDevice)? {
-    let devices = try AudioSystem.devices
+func selectDevices() throws -> (input: AudioHardwareDevice, output: AudioHardwareDevice)? {
+    let devices = try AudioHardwareSystem.shared.devices
 
     for (i, device) in devices.enumerated() {
         do {
             let name = try device.name
-            let inputCount = try device.channelCount(of: .input)
-            let outputCount = try device.channelCount(of: .output)
+            let inputCount = try device.inputStreamConfiguration.channelCount
+            let outputCount = try device.outputStreamConfiguration.channelCount
             print("\(i): \(name) (in: \(inputCount), out: \(outputCount))")
         } catch {
             continue
@@ -51,4 +52,10 @@ func selectDevices() throws -> (input: AudioDevice, output: AudioDevice)? {
     }
 
     return (input: devices[inputDeviceIndex], output: devices[outputDeviceIndex])
+}
+
+extension [AudioBuffer] {
+    fileprivate var channelCount: Int {
+        return reduce(0) { $0 + Int($1.mNumberChannels) }
+    }
 }
